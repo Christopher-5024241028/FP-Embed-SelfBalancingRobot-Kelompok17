@@ -1,4 +1,4 @@
-# 🤖 FP-Embed-SelfBalancingRobot-Kelompok17
+#  FP-Embed-SelfBalancingRobot-Kelompok17
 
 Laporan Lengkap & Repository Final Project **Praktikum Sistem Tertanam 2026/2027** — **Lab B401, Departemen Teknik Komputer ITS**.
 
@@ -6,7 +6,7 @@ Robot penyeimbang dua roda (*Two-Wheeled Self-Balancing Robot*) berbasis **ESP32
 
 ---
 
-## ✅ Ringkasan Kelengkapan 6 Luaran Final Project
+## Ringkasan Kelengkapan 6 Luaran Final Project
 
 | No | Luaran Wajib (Lab B401) | Bukti di Repository | Status |
 | :---: | :--- | :--- | :---: |
@@ -19,17 +19,19 @@ Robot penyeimbang dua roda (*Two-Wheeled Self-Balancing Robot*) berbasis **ESP32
 
 ---
 
-## 👥 Identitas Kelompok 17
+## Identitas Kelompok 17
 
 | Nama | NRP | Peran |
 | :--- | :--- | :--- |
-| *(Isi Nama Anggota 1)* | *(NRP)* | Desain Sasis 3D, Mekanik & Perakitan |
-| *(Isi Nama Anggota 2)* | *(NRP)* | Wiring PCB 7×9 cm, Power & Kalibrasi |
-| *(Isi Nama Anggota 3)* | *(NRP)* | Firmware Dual-Core ESP32, PID & Web Dashboard |
+| *Christopher Joenathan Hindarto* | *5024241028* | Desain Sasis 3D, Mekanik & Perakitan |
+| *Kenny Gabriel Manurung* | *5024241022* | Wiring PCB 7×9 cm, Power & Kalibrasi |
+| *Bagas Aryo Dananjoyo* | *5024241031* | Firmware Dual-Core ESP32, PID & Web Dashboard |
 
 ---
 
-## 📸 Dokumentasi Robot & Sasis 3D Print
+---
+
+## Dokumentasi Robot & Sasis 3D Print
 
 | Robot Terakit (3 Level Full M3) | Hasil 3D Print Sasis Presisi | Dashboard WiFi & Telemetri Live |
 | :---: | :---: | :---: |
@@ -139,15 +141,15 @@ Firmware dibangun **tanpa library eksternal** (murni `esp32` Arduino Core: `Wire
 
 ---
 
-## 🎥 Demonstrasi Fungsional Sistem
+##  Demonstrasi Fungsional Sistem
 
 Video pengujian robot berdiri & menyeimbangkan diri secara mandiri (*full battery power*, tanpa kabel USB, kontrol nirkabel aktif):
 
-- 🎬 **[Tonton / Unduh Video Demo Self-Balancing Kelompok 17 (`assets/demo_self_balancing_kelompok17.mp4`, 3,7 MB)](assets/demo_self_balancing_kelompok17.mp4)**
+- 🎬 **[[Tonton / Unduh Video Demo Self-Balancing Kelompok 17](https://drive.google.com/file/d/1QzPaOd5tH2UBluGU7tsrA-sC_Uxv3utS/view?usp=sharing)]**
 
 ---
 
-## 📁 Struktur Direktori Repository
+##  Struktur Direktori Repository
 
 ```text
 FP-Embed-SelfBalancingRobot-Kelompok17/
@@ -176,7 +178,7 @@ FP-Embed-SelfBalancingRobot-Kelompok17/
 
 ---
 
-## 🚀 Cara Build, Upload, & Pengoperasian (VS Code + PlatformIO)
+## Cara Build, Upload, & Pengoperasian (VS Code + PlatformIO)
 
 1. Buka folder repository di **VS Code** (dengan ekstensi **PlatformIO IDE**).
 2. Matikan saklar baterai `SW1`, colok Micro-USB ke ESP32-DevKitC, lalu klik **`✓` (Build)** → **`→` (Upload)**.
