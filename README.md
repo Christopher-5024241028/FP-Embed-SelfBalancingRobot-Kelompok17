@@ -6,6 +6,19 @@ Robot penyeimbang dua roda (*Two-Wheeled Self-Balancing Robot*) berbasis **ESP32
 
 ---
 
+## ✅ Ringkasan Kelengkapan 6 Luaran Final Project
+
+| No | Luaran Wajib (Lab B401) | Bukti di Repository | Status |
+| :---: | :--- | :--- | :---: |
+| 1 | **Prototipe Self-Balancing Robot yang berfungsi** | [Foto Robot](assets/foto_robot_kelompok17.jpg) & [Video Demo](assets/demo_self_balancing_kelompok17.mp4) | ✅ Lengkap |
+| 2 | **Source code sistem tertanam** | [`src/main.cpp`](src/main.cpp), [`include/`](include/), [`test/`](test/), [`platformio.ini`](platformio.ini) | ✅ Lengkap |
+| 3 | **Diagram blok arsitektur sistem** | Bagian [Blok Diagram Sistem](#1-blok-diagram-sistem) (Mermaid) | ✅ Lengkap |
+| 4 | **Diagram interkoneksi perangkat keras** | [Skematik Stepdown 2S HD](assets/skematik_stepdown_2s.svg) & [Tabel Pinout](#-daftar-pinout-final-esp32-devkitc-38-pin) | ✅ Lengkap |
+| 5 | **Hasil pengujian dan evaluasi performa** | Bagian [Hasil Pengujian & Evaluasi Performa](#-hasil-pengujian--evaluasi-performa) | ✅ Lengkap |
+| 6 | **Demonstrasi fungsional sistem** | Bagian [Demonstrasi Fungsional Sistem](#-demonstrasi-fungsional-sistem) ([`assets/demo_self_balancing_kelompok17.mp4`](assets/demo_self_balancing_kelompok17.mp4)) | ✅ Lengkap |
+
+---
+
 ## 👥 Identitas Kelompok 17
 
 | Nama | NRP | Peran |
@@ -100,30 +113,65 @@ Firmware dibangun **tanpa library eksternal** (murni `esp32` Arduino Core: `Wire
 
 ---
 
+## 📊 Hasil Pengujian & Evaluasi Performa
+
+### 1. Tabel Hasil Pengujian Subsistem
+
+| Subsistem yang Diuji | Metode Pengujian | Hasil Terukur | Status |
+| :--- | :--- | :--- | :---: |
+| **Sistem Daya & Proteksi** | Pengukuran multimeter `MP1584EN` + `D1 1N4002` & pembacaan ADC `GPIO 35` (`22k/10k`) | Output `MP1584EN` stabil `+5,65 V` → ESP32 `5V0` `~4,95 V`; baterai 2S terbaca real-time `7,90–7,94 V` tanpa *brownout* saat start motor | ✅ Lulus |
+| **Sensor IMU `MPU6500`** | Uji `test_imu_calibration.cpp` (`I2C 100 kHz`, DLPF `20 Hz`, Kalman 1D) | `WHO_AM_I = 0x70` terdeteksi stabil; sudut datar konsisten di sekitar `0,0°` dengan auto-koreksi orientasi & bebas *drift* | ✅ Lulus |
+| **Aktuator `L298N` + Motor TT** | Uji `test_motor_pwm.cpp` (`1 kHz` vs `16 kHz` ultrasonik) & sweep deadzone | Pergantian ke **PWM `16 kHz`** menghilangkan suara dengung (*whine*) motor; kompensasi *deadzone* membuat respons miring kecil cepat & halus | ✅ Lulus |
+| **Real-Time Dual-Core FreeRTOS** | Monitoring frekuensi loop Core 1 saat dashboard WiFi & Joystick aktif di Core 0 | Loop kontrol tetap stabil deterministik di **`250 Hz` (`4 ms`)** tanpa *stutter* meski HTTP telemetri berjalan di `~12 Hz` | ✅ Lulus |
+| **Keseimbangan & Remote WiFi** | Uji berdiri mandiri di lantai keramik & kontrol Joystick / WASD (`192.168.4.1`) | Robot mampu **berdiri seimbang mandiri** pada lantai licin, merespons perintah maju/mundur/belok, serta auto-stop saat `|pitch| > 42°` | ✅ Lulus |
+
+### 2. Evaluasi Kendala & Solusi Rekayasa yang Diterapkan
+
+1. **Penempatan Fisik IMU (`Level 3` vs `Level 1`):**
+   - *Temuan:* Saat `MPU6500` diletakkan di puncak Level 3 (`~18 cm` dari poros), percepatan linear saat roda mengoreksi kemiringan mengacaukan akselerometer.
+   - *Solusi:* Memindahkan `MPU6500` ke dudukan khusus tengah poros **Level 1** dengan *Foam Tape 3M* (peredam getaran) dan menyesuaikan `Kalman rMeasure = 0.035` → pembacaan sudut jauh lebih presisi dan responsif.
+2. **Jitter & Suara Dengung Motor TT (`L298N`):**
+   - *Temuan:* PWM `1 kHz` menimbulkan bunyi dengung nyaring dan *step deadzone* keras memicu getaran balik ke gyro.
+   - *Solusi:* Menaikkan PWM ke **ultrasonik `16 kHz`**, menambah DLPF hardware `20 Hz` pada `MPU6500` + Low-Pass Filter `15 Hz` pada suku Derivative PID, serta meredam EMI motor dengan kapasitor `C5/C6 100 nF`.
+3. **Stabilitas Keseimbangan Murni (Pure PID):**
+   - *Temuan:* Umpan balik *effort* tanpa encoder berpotensi menimbulkan *positive feedback*.
+   - *Solusi:* Menggunakan **Pure Closed-Loop PID** (*Derivative-on-Measurement* + *Anti-Windup*) dengan kalibrasi *Setpoint* presisi satu klik dan penyimpanan permanen di Flash NVS ESP32.
+
+---
+
+## 🎥 Demonstrasi Fungsional Sistem
+
+Video pengujian robot berdiri & menyeimbangkan diri secara mandiri (*full battery power*, tanpa kabel USB, kontrol nirkabel aktif):
+
+- 🎬 **[Tonton / Unduh Video Demo Self-Balancing Kelompok 17 (`assets/demo_self_balancing_kelompok17.mp4`, 3,7 MB)](assets/demo_self_balancing_kelompok17.mp4)**
+
+---
+
 ## 📁 Struktur Direktori Repository
 
 ```text
 FP-Embed-SelfBalancingRobot-Kelompok17/
 ├── src/
-│   └── main.cpp                     # Kode utama Dual-Core FreeRTOS (Core 1 PID 250Hz + Core 0 WiFi/API/NVS)
+│   └── main.cpp                             # Kode utama Dual-Core FreeRTOS (Core 1 PID 250Hz + Core 0 WiFi/API/NVS)
 ├── include/
-│   ├── config.h                     # Konfigurasi pin ESP32-DevKitC 38-Pin & parameter default PID
-│   ├── imu_mpu6500.h                # Driver bare-metal I2C MPU6500 + Kalman 1D + Complementary Filter
-│   ├── motor_l298n.h                # Driver L298N PWM 16 kHz + deadzone + trim + invert polaritas
-│   ├── pid_controller.h             # Kontroler PID Closed-Loop (LPF 15 Hz + Anti-Windup)
-│   └── web_dashboard.h              # Dashboard Chrome offline + Joystick Analog (PROGMEM)
+│   ├── config.h                             # Konfigurasi pin ESP32-DevKitC 38-Pin & parameter default PID
+│   ├── imu_mpu6500.h                        # Driver bare-metal I2C MPU6500 + Kalman 1D + Complementary Filter
+│   ├── motor_l298n.h                        # Driver L298N PWM 16 kHz + deadzone + trim + invert polaritas
+│   ├── pid_controller.h                     # Kontroler PID Closed-Loop (LPF 15 Hz + Anti-Windup)
+│   └── web_dashboard.h                      # Dashboard Chrome offline + Joystick Analog (PROGMEM)
 ├── test/
-│   ├── test_imu_calibration.cpp     # Pengujian terpisah: scan I2C, cek offset IMU, & output Serial Plotter
-│   └── test_motor_pwm.cpp           # Pengujian terpisah: cek arah putar & sweep deadzone PWM motor L298N
+│   ├── test_imu_calibration.cpp             # Pengujian terpisah: scan I2C, cek offset IMU, & output Serial Plotter
+│   └── test_motor_pwm.cpp                   # Pengujian terpisah: cek arah putar & sweep deadzone PWM motor L298N
 ├── assets/
-│   ├── skematik_stepdown_2s.svg     # Skematik rangkaian lengkap (zero-crossing HD)
-│   ├── foto_robot_kelompok17.jpg    # Foto robot terakit (3 Level Full M3)
-│   ├── hasil_3dprint_sasis.jpg      # Foto hasil cetak 3D print sasis presisi
-│   ├── dashboard_wifi_telemetry.jpg # Screenshot telemetri & dashboard WiFi
-│   └── stl/                         # 5 file STL sasis 3D print (watertight, support-free)
-├── platformio.ini                   # Konfigurasi PlatformIO (esp32dev, Arduino framework, 115200 baud)
+│   ├── demo_self_balancing_kelompok17.mp4   # Video demonstrasi fungsional robot berdiri mandiri (3,7 MB)
+│   ├── skematik_stepdown_2s.svg             # Skematik rangkaian lengkap (zero-crossing HD)
+│   ├── foto_robot_kelompok17.jpg            # Foto robot terakit (3 Level Full M3)
+│   ├── hasil_3dprint_sasis.jpg              # Foto hasil cetak 3D print sasis presisi
+│   ├── dashboard_wifi_telemetry.jpg         # Screenshot telemetri & dashboard WiFi
+│   └── stl/                                 # 5 file STL sasis 3D print (watertight, support-free)
+├── platformio.ini                           # Konfigurasi PlatformIO (esp32dev, Arduino framework, 115200 baud)
 ├── .gitignore
-└── README.md                        # Laporan lengkap proyek (halaman utama)
+└── README.md                                # Laporan lengkap proyek (halaman utama)
 ```
 
 ---
